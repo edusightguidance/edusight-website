@@ -1,0 +1,19 @@
+# Daily review-request emails (replaces Vercel Cron when hosted on Railway).
+# Needs repo secrets: CRON_URL (https://www.edusightconsulting.com/x/cron/review-requests) and CRON_SECRET.
+# Safe to run alongside Vercel Cron: each family is only ever asked once.
+name: review-requests
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger review requests
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_URL" ]; then echo "CRON_URL not set, skipping"; exit 0; fi
+          curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$CRON_URL"
