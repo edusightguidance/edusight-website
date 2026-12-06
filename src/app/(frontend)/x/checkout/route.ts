@@ -43,6 +43,7 @@ async function handle(req: Request) {
       customer_email: user.email,
       line_items: [{ quantity: 1, price_data: { currency: 'aed', unit_amount: Math.round(item.price * 100), product_data: { name: item.title } } }],
       metadata: { orderId: String(order.id), reference },
+      payment_intent_data: { metadata: { orderId: String(order.id), reference } },
       success_url: `${site}/portal?paid=${reference}`,
       cancel_url: `${site}/${kind === 'book' ? 'books' : 'assessments'}?cancelled=1`,
     })

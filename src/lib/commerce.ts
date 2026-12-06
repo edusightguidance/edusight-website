@@ -54,3 +54,21 @@ export async function entitlements(payload: Payload, userId: number | string) {
   })
   return { orders: orders.docs, explorer }
 }
+
+/** Full refund: mark the order refunded and remove tests not yet submitted. Safe to call twice. */
+export async function revoke(payload: Payload, orderId: number | string) {
+  const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true }).catch(() => null)
+  if (!order || order.status === 'refunded') return order
+  await payload.update({ collection: 'orders', id: order.id, data: { status: 'refunded' }, overrideAccess: true })
+  // Books and the Career Explorer stop working automatically (access only counts paid orders).
+  await payload.delete({
+    collection: 'attempts',
+    where: { and: [{ order: { equals: order.id } }, { status: { in: ['not_started', 'in_progress'] } }] },
+    overrideAccess: true,
+  })
+  const to = process.env.ADMIN_EMAIL || 'edusightguidance@gmail.com'
+  await payload
+    .sendEmail({ to, subject: `Refunded: order ${order.reference} (${order.itemTitle})`, html: `<p>Order ${order.reference} was fully refunded in Stripe. It is now marked refunded, and any tests not yet submitted were removed from the student's portal.</p>` })
+    .catch(() => null)
+  return order
+}
