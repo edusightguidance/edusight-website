@@ -27,6 +27,9 @@ export function BuyButton({ product, book, label = 'Buy now', className = 'btn b
   return (
     <>
       <button className={className} onClick={buy} disabled={busy}>{busy ? 'Opening checkout…' : label}</button>
+      <p className="muted" style={{ fontSize: '0.8rem', margin: '8px 0 0' }}>
+        By paying you agree to our <a href="/terms" style={{ textDecoration: 'underline' }}>terms &amp; refund policy</a>.
+      </p>
       {err && <div className="alert err" style={{ marginTop: 10 }}>{err}</div>}
     </>
   )

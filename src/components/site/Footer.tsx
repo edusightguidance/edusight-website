@@ -45,6 +45,7 @@ export function Footer({ s }: { s: S }) {
               <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/portal">Student portal</Link></li>
               <li><Link href="/p/privacy-policy">Privacy policy</Link></li>
+              <li><Link href="/terms">Terms &amp; refunds</Link></li>
             </ul>
           </div>
           <div>
